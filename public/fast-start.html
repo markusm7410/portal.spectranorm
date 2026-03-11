@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpectraView - Phase 10 Web Interface</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700&display=swap"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #333;
+        min-height: 100vh;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .header {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+      .title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .subtitle {
+        font-size: 1.2rem;
+        color: #718096;
+        margin-bottom: 1rem;
+      }
+      .status {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+      .status-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        background: #f7fafc;
+        border-radius: 10px;
+        border-left: 4px solid #48bb78;
+      }
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        background: #48bb78;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+      .dashboard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        flex: 1;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      }
+      .card-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1rem;
+      }
+      .metric {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .metric:last-child {
+        border-bottom: none;
+      }
+      .metric-label {
+        color: #718096;
+      }
+      .metric-value {
+        font-weight: 600;
+        color: #2d3748;
+      }
+      .api-status {
+        background: linear-gradient(135deg, #48bb78, #38a169);
+        color: white;
+      }
+      .realtime-data {
+        background: linear-gradient(135deg, #4299e1, #3182ce);
+        color: white;
+      }
+      .btn {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+      .loading {
+        opacity: 0.7;
+      }
+      .error {
+        color: #e53e3e;
+      }
+      .success {
+        color: #48bb78;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      function App() {
+        const [apiHealth, setApiHealth] = useState(null);
+        const [loading, setLoading] = useState(true);
+        const [error, setError] = useState(null);
+        const [lastUpdate, setLastUpdate] = useState(new Date());
+
+        const fetchApiHealth = async () => {
+          try {
+            setLoading(true);
+            const response = await fetch('http://localhost:8080/health');
+            const data = await response.json();
+            setApiHealth(data);
+            setError(null);
+            setLastUpdate(new Date());
+          } catch (err) {
+            setError('Failed to connect to API server');
+            console.error('API Health check failed:', err);
+          } finally {
+            setLoading(false);
+          }
+        };
+
+        useEffect(() => {
+          fetchApiHealth();
+          const interval = setInterval(fetchApiHealth, 5000);
+          return () => clearInterval(interval);
+        }, []);
+
+        const formatUptime = (seconds) => {
+          const mins = Math.floor(seconds / 60);
+          const secs = Math.floor(seconds % 60);
+          return `${mins}m ${secs}s`;
+        };
+
+        return (
+          <div className="container">
+            <div className="header">
+              <h1 className="title">SpectraView</h1>
+              <p className="subtitle">Phase 10 - Professional Spectral Measurement Web Interface</p>
+
+              <div className="status">
+                <div className="status-item">
+                  <div className="status-dot"></div>
+                  <span>API Server: {apiHealth?.status || 'Checking...'}</span>
+                </div>
+                <div className="status-item">
+                  <div className="status-dot"></div>
+                  <span>Frontend: Active</span>
+                </div>
+                <div className="status-item">
+                  <div className="status-dot"></div>
+                  <span>Database: {apiHealth?.checks?.database?.status || 'Checking...'}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="dashboard">
+              <div className="card api-status">
+                <h3 className="card-title">🟢 API Server Status</h3>
+                {loading ? (
+                  <div className="loading">Loading API status...</div>
+                ) : error ? (
+                  <div className="error">{error}</div>
+                ) : (
+                  <>
+                    <div className="metric">
+                      <span className="metric-label">Status:</span>
+                      <span className="metric-value">{apiHealth?.status}</span>
+                    </div>
+                    <div className="metric">
+                      <span className="metric-label">Version:</span>
+                      <span className="metric-value">{apiHealth?.version}</span>
+                    </div>
+                    <div className="metric">
+                      <span className="metric-label">Uptime:</span>
+                      <span className="metric-value">
+                        {apiHealth?.uptime ? formatUptime(apiHealth.uptime) : 'N/A'}
+                      </span>
+                    </div>
+                    <div className="metric">
+                      <span className="metric-label">Environment:</span>
+                      <span className="metric-value">{apiHealth?.environment}</span>
+                    </div>
+                  </>
+                )}
+                <button className="btn" onClick={fetchApiHealth} disabled={loading}>
+                  {loading ? 'Refreshing...' : 'Refresh Status'}
+                </button>
+              </div>
+
+              <div className="card realtime-data">
+                <h3 className="card-title">📊 System Health</h3>
+                {apiHealth?.checks && (
+                  <>
+                    <div className="metric">
+                      <span className="metric-label">Database:</span>
+                      <span className="metric-value">{apiHealth.checks.database?.status}</span>
+                    </div>
+                    <div className="metric">
+                      <span className="metric-label">Memory Usage:</span>
+                      <span className="metric-value">{apiHealth.checks.memory?.heapUsed}</span>
+                    </div>
+                    <div className="metric">
+                      <span className="metric-label">WebSocket:</span>
+                      <span className="metric-value">
+                        {apiHealth.checks.websocket?.connections || 0} connections
+                      </span>
+                    </div>
+                    <div className="metric">
+                      <span className="metric-label">Cloud Sync:</span>
+                      <span className="metric-value">{apiHealth.checks.cloudSync?.status}</span>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className="card">
+                <h3 className="card-title">🎯 Quick Actions</h3>
+                <button
+                  className="btn"
+                  style={{ background: 'linear-gradient(135deg, #ed8936, #dd6b20)' }}
+                >
+                  Start Calibration
+                </button>
+                <button
+                  className="btn"
+                  style={{ background: 'linear-gradient(135deg, #38b2ac, #319795)' }}
+                >
+                  View Measurements
+                </button>
+                <button
+                  className="btn"
+                  style={{ background: 'linear-gradient(135deg, #9f7aea, #805ad5)' }}
+                >
+                  Generate Report
+                </button>
+              </div>
+
+              <div className="card">
+                <h3 className="card-title">📈 Performance</h3>
+                <div className="metric">
+                  <span className="metric-label">Last Update:</span>
+                  <span className="metric-value">{lastUpdate.toLocaleTimeString()}</span>
+                </div>
+                <div className="metric">
+                  <span className="metric-label">Response Time:</span>
+                  <span className="metric-value">{apiHealth?.responseTime || 'N/A'}ms</span>
+                </div>
+                <div className="metric">
+                  <span className="metric-label">API Endpoint:</span>
+                  <span className="metric-value">localhost:8080</span>
+                </div>
+                <div className="metric">
+                  <span className="metric-label">Frontend:</span>
+                  <span className="metric-value">localhost:3000</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+  </body>
+</html>

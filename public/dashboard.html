@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpectraView - Phase 10 Dashboard</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #333;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .loading-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        transition: opacity 0.5s ease-out;
+      }
+
+      .logo {
+        width: 120px;
+        height: 120px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 3rem;
+        color: white;
+        margin-bottom: 2rem;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.9;
+        }
+        50% {
+          transform: scale(1.05);
+          opacity: 1;
+        }
+      }
+
+      .loading-text {
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+      }
+
+      .loading-bar {
+        width: 300px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .loading-progress {
+        height: 100%;
+        background: linear-gradient(90deg, #48bb78, #38a169);
+        border-radius: 2px;
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      .main-content {
+        opacity: 0;
+        transition: opacity 0.5s ease-in;
+        padding: 2rem;
+        min-height: 100vh;
+      }
+
+      .main-content.show {
+        opacity: 1;
+      }
+
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 3rem;
+      }
+
+      .header h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .header p {
+        font-size: 1.3rem;
+        opacity: 0.9;
+        font-weight: 300;
+      }
+
+      .dashboard {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2rem;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .card-icon {
+        font-size: 2rem;
+        margin-right: 1rem;
+      }
+
+      .card-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2d3748;
+      }
+
+      .status-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-left: auto;
+      }
+
+      .status-online {
+        background: #48bb78;
+        animation: pulse-dot 2s infinite;
+      }
+      .status-offline {
+        background: #e53e3e;
+      }
+      .status-warning {
+        background: #ed8936;
+      }
+
+      @keyframes pulse-dot {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.6;
+        }
+      }
+
+      .metric {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .metric:last-child {
+        border-bottom: none;
+      }
+
+      .metric-label {
+        color: #718096;
+        font-weight: 500;
+      }
+
+      .metric-value {
+        font-weight: 600;
+        color: #2d3748;
+        font-family: 'SF Mono', Monaco, monospace;
+      }
+
+      .btn {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 0.5rem 0.5rem 0.5rem 0;
+        font-size: 0.95rem;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, #48bb78, #38a169);
+      }
+      .btn-warning {
+        background: linear-gradient(135deg, #ed8936, #dd6b20);
+      }
+      .btn-info {
+        background: linear-gradient(135deg, #4299e1, #3182ce);
+      }
+
+      .error-message {
+        background: #fed7d7;
+        color: #c53030;
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 4px solid #e53e3e;
+        margin: 1rem 0;
+      }
+
+      .success-message {
+        background: #c6f6d5;
+        color: #22543d;
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 4px solid #48bb78;
+        margin: 1rem 0;
+      }
+
+      @media (max-width: 768px) {
+        .dashboard {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+        }
+
+        .header h1 {
+          font-size: 2.5rem;
+        }
+
+        .card {
+          padding: 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+      <div class="logo">🔬</div>
+      <div class="loading-text">SpectraView wordt geladen...</div>
+      <div class="loading-bar">
+        <div class="loading-progress" id="loadingProgress"></div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+      <div class="header">
+        <h1>SpectraView</h1>
+        <p>Phase 10 - Professional Spectral Measurement System</p>
+      </div>
+
+      <div class="dashboard">
+        <!-- API Status Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">🌐</div>
+            <div class="card-title">API Server Status</div>
+            <div class="status-indicator" id="apiStatusIndicator"></div>
+          </div>
+
+          <div id="apiStatus">
+            <div class="metric">
+              <span class="metric-label">Status:</span>
+              <span class="metric-value" id="serverStatus">Checking...</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Uptime:</span>
+              <span class="metric-value" id="serverUptime">-</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Response Time:</span>
+              <span class="metric-value" id="responseTime">-</span>
+            </div>
+          </div>
+
+          <button class="btn btn-success" onclick="refreshStatus()">🔄 Refresh Status</button>
+        </div>
+
+        <!-- System Health Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">💓</div>
+            <div class="card-title">System Health</div>
+            <div class="status-indicator status-online"></div>
+          </div>
+
+          <div id="systemHealth">
+            <div class="metric">
+              <span class="metric-label">Database:</span>
+              <span class="metric-value" id="dbStatus">-</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Memory Usage:</span>
+              <span class="metric-value" id="memoryUsage">-</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">WebSocket:</span>
+              <span class="metric-value" id="wsStatus">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">⚡</div>
+            <div class="card-title">Quick Actions</div>
+          </div>
+
+          <button class="btn btn-warning" onclick="startMeasurement()">📏 Start Measurement</button>
+          <button class="btn btn-info" onclick="startCalibration()">⚙️ Calibration</button>
+          <button class="btn btn-success" onclick="viewReports()">📊 View Reports</button>
+          <button class="btn" onclick="viewSettings()">🔧 Settings</button>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">📈</div>
+            <div class="card-title">Performance</div>
+          </div>
+
+          <div class="metric">
+            <span class="metric-label">Last Update:</span>
+            <span class="metric-value" id="lastUpdate">-</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">API Endpoint:</span>
+            <span class="metric-value">localhost:8080</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Environment:</span>
+            <span class="metric-value" id="environment">Development</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let loadingProgress = 0;
+      const loadingScreen = document.getElementById('loadingScreen');
+      const mainContent = document.getElementById('mainContent');
+      const progressBar = document.getElementById('loadingProgress');
+
+      // Simulate loading
+      function updateProgress(progress) {
+        loadingProgress = progress;
+        progressBar.style.width = progress + '%';
+      }
+
+      // API Health Check
+      async function checkApiHealth() {
+        try {
+          const startTime = Date.now();
+          const response = await fetch('http://localhost:8080/health');
+          const endTime = Date.now();
+          const data = await response.json();
+
+          // Update UI
+          document.getElementById('serverStatus').textContent = data.status;
+          document.getElementById('serverUptime').textContent = formatUptime(data.uptime);
+          document.getElementById('responseTime').textContent = endTime - startTime + 'ms';
+          document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+
+          if (data.checks) {
+            document.getElementById('dbStatus').textContent =
+              data.checks.database?.status || 'unknown';
+            document.getElementById('memoryUsage').textContent =
+              data.checks.memory?.heapUsed || 'unknown';
+            document.getElementById('wsStatus').textContent =
+              `${data.checks.websocket?.connections || 0} connections`;
+            document.getElementById('environment').textContent = data.environment || 'development';
+          }
+
+          // Update status indicator
+          const indicator = document.getElementById('apiStatusIndicator');
+          indicator.className =
+            'status-indicator ' + (data.status === 'healthy' ? 'status-online' : 'status-warning');
+
+          return true;
+        } catch (error) {
+          console.error('API Health check failed:', error);
+
+          // Update with error state
+          document.getElementById('serverStatus').textContent = 'Offline';
+          document.getElementById('apiStatusIndicator').className =
+            'status-indicator status-offline';
+
+          // Show error message
+          const errorDiv = document.createElement('div');
+          errorDiv.className = 'error-message';
+          errorDiv.textContent = 'Unable to connect to API server at localhost:8080';
+
+          const apiCard = document.getElementById('apiStatus');
+          apiCard.insertBefore(errorDiv, apiCard.firstChild);
+
+          return false;
+        }
+      }
+
+      function formatUptime(seconds) {
+        if (!seconds) return '-';
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        const hours = Math.floor(mins / 60);
+        const displayMins = mins % 60;
+
+        if (hours > 0) {
+          return `${hours}h ${displayMins}m`;
+        } else {
+          return `${displayMins}m ${secs}s`;
+        }
+      }
+
+      function refreshStatus() {
+        checkApiHealth();
+      }
+
+      // Quick Action Functions
+      async function startMeasurement() {
+        try {
+          showLoading('Starting measurement...');
+          const response = await fetch('http://localhost:8080/api/system/demo/start-measurement', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+          });
+          const result = await response.json();
+
+          if (result.success) {
+            showSuccess(`✅ Measurement started! ID: ${result.data.id.substring(0, 8)}...`);
+          } else {
+            showError('❌ Failed to start measurement');
+          }
+        } catch (error) {
+          showError('❌ Error: ' + error.message);
+        }
+      }
+
+      async function startCalibration() {
+        try {
+          showLoading('Starting calibration...');
+          const response = await fetch('http://localhost:8080/api/system/demo/start-calibration', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+          });
+          const result = await response.json();
+
+          if (result.success) {
+            showSuccess(`✅ Calibration started! Type: ${result.data.type}`);
+          } else {
+            showError('❌ Failed to start calibration');
+          }
+        } catch (error) {
+          showError('❌ Error: ' + error.message);
+        }
+      }
+
+      async function viewReports() {
+        try {
+          showLoading('Loading reports...');
+          const response = await fetch('http://localhost:8080/api/system/demo/reports');
+          const result = await response.json();
+
+          if (result.success && result.data.reports) {
+            const reports = result.data.reports;
+            let reportText = `📊 Available Reports (${reports.length}):\n\n`;
+            reports.forEach((report) => {
+              reportText += `• ${report.name} (${report.date})\n`;
+            });
+            alert(reportText);
+          } else {
+            showError('❌ No reports available');
+          }
+        } catch (error) {
+          showError('❌ Error: ' + error.message);
+        }
+      }
+
+      async function viewSettings() {
+        try {
+          showLoading('Loading settings...');
+          const response = await fetch('http://localhost:8080/api/system/demo/settings');
+          const result = await response.json();
+
+          if (result.success && result.data) {
+            const settings = result.data;
+            let settingsText = `🔧 System Settings:\n\n`;
+            settingsText += `Device: ${settings.device.name}\n`;
+            settingsText += `Serial: ${settings.device.serialNumber}\n`;
+            settingsText += `Firmware: ${settings.device.firmwareVersion}\n`;
+            settingsText += `Integration Time: ${settings.measurement.integrationTime}ms\n`;
+            settingsText += `Theme: ${settings.display.theme}\n`;
+            settingsText += `IP Address: ${settings.network.ipAddress}`;
+            alert(settingsText);
+          } else {
+            showError('❌ Settings not available');
+          }
+        } catch (error) {
+          showError('❌ Error: ' + error.message);
+        }
+      }
+
+      // Helper functions for user feedback
+      function showLoading(message) {
+        const existingAlert = document.querySelector('.temp-alert');
+        if (existingAlert) existingAlert.remove();
+
+        const alert = document.createElement('div');
+        alert.className = 'temp-alert';
+        alert.style.cssText =
+          'position:fixed;top:20px;right:20px;background:#667eea;color:white;padding:1rem 1.5rem;border-radius:8px;z-index:1001;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
+        alert.textContent = message;
+        document.body.appendChild(alert);
+      }
+
+      function showSuccess(message) {
+        const existingAlert = document.querySelector('.temp-alert');
+        if (existingAlert) existingAlert.remove();
+
+        const alert = document.createElement('div');
+        alert.className = 'temp-alert';
+        alert.style.cssText =
+          'position:fixed;top:20px;right:20px;background:#48bb78;color:white;padding:1rem 1.5rem;border-radius:8px;z-index:1001;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
+        alert.textContent = message;
+        document.body.appendChild(alert);
+        setTimeout(() => alert.remove(), 4000);
+      }
+
+      function showError(message) {
+        const existingAlert = document.querySelector('.temp-alert');
+        if (existingAlert) existingAlert.remove();
+
+        const alert = document.createElement('div');
+        alert.className = 'temp-alert';
+        alert.style.cssText =
+          'position:fixed;top:20px;right:20px;background:#e53e3e;color:white;padding:1rem 1.5rem;border-radius:8px;z-index:1001;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
+        alert.textContent = message;
+        document.body.appendChild(alert);
+        setTimeout(() => alert.remove(), 5000);
+      }
+
+      // Initialize loading sequence
+      async function initializeApp() {
+        updateProgress(20);
+
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        updateProgress(50);
+
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        updateProgress(80);
+
+        // Check API
+        const apiHealthy = await checkApiHealth();
+        updateProgress(100);
+
+        await new Promise((resolve) => setTimeout(resolve, 200));
+
+        // Hide loading screen and show main content
+        loadingScreen.style.opacity = '0';
+        setTimeout(() => {
+          loadingScreen.style.display = 'none';
+          mainContent.classList.add('show');
+        }, 500);
+
+        // Set up periodic health checks
+        setInterval(checkApiHealth, 10000); // Every 10 seconds
+      }
+
+      // Start the app when page loads
+      document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+  </body>
+</html>
