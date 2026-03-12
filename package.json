@@ -1,8 +1,9 @@
-﻿{
-  "name": "spectraview-frontend",
-  "version": "0.1.0",
-  "description": "SpectraNorm spectraView Frontend - Professional spectral measurement tablet interface",
+{
+  "name": "spectraview-customer-portal",
+  "version": "2.0.0",
+  "description": "SpectraNorm Customer Portal - Cabinet Status & Management",
   "private": true,
+  "homepage": "https://portal.spectranorm.com",
   "dependencies": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
@@ -16,8 +17,6 @@
     "recharts": "^2.5.0",
     "react-query": "^3.39.3",
     "date-fns": "^2.29.3",
-    "react-virtualized": "^9.22.3",
-    "react-window": "^1.8.8",
     "react-hook-form": "^7.43.1",
     "yup": "^1.0.0",
     "@hookform/resolvers": "^2.9.11",
@@ -26,30 +25,16 @@
     "color": "^4.2.3",
     "chroma-js": "^2.4.2",
     "react-color": "^2.19.3",
-    "react-spectrum": "^3.26.0"
-  },
-  "devDependencies": {
-    "@types/react": "^18.0.28",
-    "@types/react-dom": "^18.0.11",
-    "@types/color": "^3.0.3",
-    "@types/chroma-js": "^2.1.4",
     "typescript": "^4.9.5",
-    "eslint": "^8.36.0",
-    "eslint-plugin-react": "^7.32.2",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "@testing-library/react": "^14.0.0",
-    "@testing-library/jest-dom": "^5.16.5",
-    "@testing-library/user-event": "^14.4.3"
+    "@types/node": "^18.14.2",
+    "@types/react": "^18.0.28",
+    "@types/react-dom": "^18.0.11"
   },
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject",
-    "dev": "react-scripts start",
-    "lint": "eslint src/",
-    "lint:fix": "eslint src/ --fix",
-    "type-check": "tsc --noEmit"
+    "eject": "react-scripts eject"
   },
   "eslintConfig": {
     "extends": [
@@ -69,6 +54,5 @@
       "last 1 safari version"
     ]
   },
-  "proxy": "http://localhost:8000",
-  "homepage": "."
+  "proxy": "http://localhost:8000"
 }

@@ -5,7 +5,7 @@ Customer portal voor SpectraNorm meetapparatuur en fleet management.
 ## Features
 
 - **Dashboard** - Real-time meetdata en systeemstatus
-- **Fast Start** - Snelle kalibratie en meetprocedures  
+- **Fast Start** - Snelle kalibratie en meetprocedures
 - **Rapporten** - Meetrapporten en data export
 - **Instellingen** - Device configuratie en gebruikersbeheer
 
@@ -31,5 +31,5 @@ npm run build
 ## API Integratie
 
 - WebSocket verbinding met SpectraNorm API
-- Real-time meetdata streaming  
+- Real-time meetdata streaming
 - Device control en configuratie

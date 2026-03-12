@@ -1,7 +1,18 @@
+/**
+ * SpectraNorm Customer Portal - Entry Point
+ * portal.spectranorm.com
+ * 
+ * Voor klanten:
+ * - Dashboard kaststatus
+ * - Meetgeschiedenis
+ * - Certificaten
+ * - Locatiebeheer
+ */
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App';
 import './index.css';
+import CustomerApp from './CustomerApp';
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
@@ -9,6 +20,6 @@ const root = ReactDOM.createRoot(
 
 root.render(
   <React.StrictMode>
-    <App />
+    <CustomerApp />
   </React.StrictMode>
 );
