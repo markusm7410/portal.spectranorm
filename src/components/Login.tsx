@@ -41,17 +41,6 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
   const [error, setError] = useState<string | null>(null);
   const [requires2FA, setRequires2FA] = useState(false);
 
-  // Demo accounts for easy testing
-  const demoAccounts = [
-    {
-      email: 'admin@spectranorm.nl',
-      role: 'SpectraNorm Admin',
-      description: 'Full access to admin portal',
-    },
-    { email: 'owner@asml.com', role: 'Customer Owner', description: 'ASML owner account' },
-    { email: 'user@asml.com', role: 'Location User', description: 'ASML location user' },
-  ];
-
   useEffect(() => {
     // Check if user is already logged in
     if (authService.isAuthenticated()) {
@@ -112,12 +101,6 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleDemoLogin = (demoEmail: string) => {
-    setEmail(demoEmail);
-    setPassword('demo123'); // Demo password
-    setError(null);
   };
 
   const togglePasswordVisibility = () => {
@@ -252,48 +235,6 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
             >
               {loading ? 'Signing In...' : 'Sign In'}
             </Button>
-          </Box>
-
-          {/* Demo Accounts */}
-          <Divider sx={{ my: 3 }}>
-            <Typography variant="caption" color="text.secondary">
-              Demo Accounts
-            </Typography>
-          </Divider>
-
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            {demoAccounts.map((account, index) => (
-              <Paper
-                key={index}
-                variant="outlined"
-                sx={{
-                  p: 2,
-                  cursor: 'pointer',
-                  '&:hover': { bgcolor: 'action.hover' },
-                  transition: 'background-color 0.2s',
-                }}
-                onClick={() => handleDemoLogin(account.email)}
-              >
-                <Box
-                  sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-                >
-                  <Box>
-                    <Typography variant="subtitle2" color="primary">
-                      {account.role}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {account.email}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {account.description}
-                    </Typography>
-                  </Box>
-                  <Button size="small" variant="outlined">
-                    Login
-                  </Button>
-                </Box>
-              </Paper>
-            ))}
           </Box>
 
           {/* Footer */}
